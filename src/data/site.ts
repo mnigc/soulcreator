@@ -47,7 +47,7 @@ export interface Station {
 
 export const stations: Station[] = [
   { slug: 'macropilot',
-    en: 'MacroPilot', zh: '宏观策略引擎', nameEn: 'Macro Strategy Engine', badgeZh: '', badgeEn: '',
+    en: 'MacroPilot', zh: '个人投资平台', nameEn: 'Investment Platform', badgeZh: '', badgeEn: '',
     questionZh: '宏观判断怎么落成仓位？',
     questionEn: 'How does a macro view become position sizes?',
     descZh: '七个策略引擎（定投、体制、波动率目标、估值锚、情绪、漂移、财报）共用一个纸面执行器，输出目标权重表，附回测与纸面交易。',
@@ -57,7 +57,7 @@ export const stations: Station[] = [
     sourceZh: 'FRED · yfinance · multpl · OpenNews', sourceEn: 'FRED · yfinance · multpl · OpenNews',
     accessZh: '开源框架 · GitHub', accessEn: 'Open source · GitHub' },
   { slug: 'invest-platform',
-    en: 'Invest Platform · Macro Edge', zh: '个人投资平台', nameEn: 'Investment Platform', badgeZh: '', badgeEn: '',
+    en: 'Macro Edge · Macro Research', zh: '宏观经济研究', nameEn: 'Macro Research', badgeZh: '', badgeEn: '',
     questionZh: '现在市场处于什么状态？',
     questionEn: 'What state is the market in right now?',
     descZh: '组合信号板、黄金决策、净流动性分位。每交易日自动同步，图表全程可视化。',

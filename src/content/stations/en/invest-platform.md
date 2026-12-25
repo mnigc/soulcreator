@@ -1,11 +1,11 @@
 ---
-title: Investment Platform · Invest Platform
+title: Macro Research · Macro Edge
 description: A signal board, gold decisions and net-liquidity percentiles — synced every trading day, fully charted, my own investment dashboard.
 ---
 
 ## What question it answers
 
-**"What state is the market in right now?"** Invest Platform (Macro Edge) is my personal investment dashboard at [invest.soulcreator.cn](https://invest.soulcreator.cn). It wires the macro framework straight into daily data: refreshed before every session, turning "what state is the market in" into a signal board readable at a glance.
+**"What state is the market in right now?"** Macro Research (Macro Edge) is my macro investment research terminal at [invest.soulcreator.cn](https://invest.soulcreator.cn). It wires the macro framework straight into daily data: refreshed before every session, turning "what state is the market in" into a signal board readable at a glance.
 
 ## How to read it
 

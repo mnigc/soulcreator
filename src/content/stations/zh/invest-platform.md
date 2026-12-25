@@ -1,11 +1,11 @@
 ---
-title: 个人投资平台 · Invest Platform
+title: 宏观经济研究 · Macro Edge
 description: 组合信号板、黄金决策、净流动性分位。数据每交易日自动同步，图表全程可视化，把分散的宏观数据变成一眼能看完的市场状态。
 ---
 
 ## 这个站回答什么问题
 
-**「现在市场处于什么状态？」** 个人投资平台（Macro Edge）是我的投资决策仪表盘，跑在 [invest.soulcreator.cn](https://invest.soulcreator.cn)。它把宏观框架接上每日数据：开盘前刷新一遍，把「现在的市场处于什么状态」变成一张能一眼看完的信号板。
+**「现在市场处于什么状态？」** 宏观经济研究终端（Macro Edge）是我的宏观投资决策仪表盘，跑在 [invest.soulcreator.cn](https://invest.soulcreator.cn)。它把宏观框架接上每日数据：开盘前刷新一遍，把「现在的市场处于什么状态」变成一张能一眼看完的信号板。
 
 ## 怎么用
 

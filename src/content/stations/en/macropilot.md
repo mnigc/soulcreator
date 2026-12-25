@@ -1,11 +1,11 @@
 ---
-title: Macro Strategy Engine · MacroPilot
+title: Investment Platform · MacroPilot
 description: Seven strategy engines (DCA, regime, vol target, valuation, sentiment, drift, earnings) share one paper executor and turn a macro view into a target-weight table.
 ---
 
 ## What question it answers
 
-**"How does a macro view become position sizes?"** MacroPilot is my strategy research system: a view of the macro environment is written into rules, the rules output a target-weight table, and one shared paper executor carries it out. It doesn't forecast price levels — it answers "by these rules, how much exposure and in what mix right now".
+**"How does a macro view become position sizes?"** Investment Platform (MacroPilot) is my strategy research and smart-advisor system: a view of the macro environment is written into rules, the rules output a target-weight table, and one shared paper executor carries it out. It doesn't forecast price levels — it answers "by these rules, how much exposure and in what mix right now".
 
 ## How it runs
 
