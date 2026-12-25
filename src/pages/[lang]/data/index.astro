@@ -1,0 +1,130 @@
+---
+import Base from '../../../layouts/BaseLayout.astro';
+import { localeParams, type Locale } from '../../../i18n';
+import { stations, channels, brand } from '../../../data/site';
+import { getTicker } from '../../../lib/ticker';
+
+export async function getStaticPaths() {
+  return localeParams();
+}
+
+const locale = Astro.params.lang as Locale;
+const zh = locale === 'zh';
+const ticker = await getTicker(locale);
+
+const L = zh ? {
+  lede: '主站讲机制，专业站做数据。这里是三个专业站的入口，外加两个每日更新的 Telegram 数据频道。所有数字标注来源与截至日期，取不到数就留空，不编造。',
+  methodsH: '数据方法',
+  methodsLink: '完整口径与局限 ↗',
+  methodsLede: '上面这一排数字不是装饰：每一个都来自公开数据，按固定口径计算，每交易日自动同步。取不到数就留空，不补数、不编造。',
+  methods: [
+    { t: '美国净流动性', d: '美联储总资产 − 隔夜逆回购（RRP）− 财政部一般账户（TGA）。看水平、周变化与 5 年分位。' },
+    { t: 'VIX 恐慌指数', d: '标普 500 期权隐含波动率，衡量短期风险情绪；20 以上通常视为偏紧张。' },
+    { t: '美债 10Y-2Y 利差', d: '10 年期减 2 年期美债收益率；倒挂（为负）是经典的衰退预警信号。' },
+    { t: '10 年通胀预期', d: '10 年期盈亏平衡通胀率，市场对未来十年通胀的定价；2.5% 常被视作观察线。' },
+    { t: 'BBB 信用利差', d: '投资级 BBB 公司债与同期限美债的利差，走阔说明融资条件在变紧。' },
+    { t: '宏观一致性', d: '五个信号各取 252 个交易日 z-score，按 20 / 20 / 25 / 20 / 15 的权重加权成 0–100 的综合分。' },
+  ],
+  methodsNote: '更新：每交易日自动同步（GitHub Actions） · 来源：FRED、Yahoo Finance、gold-api · 完整口径见',
+  methodsNoteLink: '方法说明',
+  facts: { cadence: '更新', source: '来源', access: '访问' },
+  channelsH: '数据频道',
+  footnote: 'A 股短线终端为本地自用工具，本站只展示方法论，不提供实时信号、不荐股。数据来源：FRED、东方财富等公开渠道。',
+} : {
+  lede: 'The main site explains mechanisms; the stations do the data. Three professional tools plus two daily Telegram data channels. Every number carries its source and as-of date.',
+  methodsH: 'Data methods',
+  methodsLink: 'Full definitions & limits ↗',
+  methodsLede: 'The strip above is not decoration: every number comes from public data, is computed with a fixed formula and syncs every trading day. Missing data stays blank — never filled in.',
+  methods: [
+    { t: 'US Net Liquidity', d: 'Fed total assets − overnight reverse repo (RRP) − Treasury General Account (TGA). Level, weekly change and 5-year percentile.' },
+    { t: 'VIX', d: 'Implied volatility of S&P 500 options — short-term risk sentiment; above 20 usually reads as elevated.' },
+    { t: '10Y-2Y Spread', d: '10-year minus 2-year Treasury yield; an inversion (negative) is the classic recession warning.' },
+    { t: '10y Inflation Exp.', d: '10-year breakeven inflation — what the market prices for inflation over a decade; 2.5% is a common reference line.' },
+    { t: 'BBB Credit Spread', d: 'Investment-grade BBB corporate spread over Treasuries; widening means financing conditions are tightening.' },
+    { t: 'Macro Consensus', d: 'Five signals, each a 252-trading-day z-score, weighted 20 / 20 / 25 / 20 / 15 into one 0–100 score.' },
+  ],
+  methodsNote: 'Cadence: synced every trading day (GitHub Actions) · Sources: FRED, Yahoo Finance, gold-api · Full definitions in ',
+  methodsNoteLink: 'Method notes',
+  facts: { cadence: 'Cadence', source: 'Source', access: 'Access' },
+  channelsH: 'Data channels',
+  footnote: 'The A-share terminal is a local personal tool; this site shows the method only — no live signals, no stock tips. Sources: FRED, Eastmoney and other public data.',
+};
+---
+
+<Base
+  title={`${zh ? '数据研究' : 'Data & Research'} — ${brand[locale].name}`}
+  description={zh ? '宏观经济研究、个人投资平台与 A 股短线终端:数据底座与专业工具入口。' : 'Macro research, investment platform and A-share terminal.'}
+  locale={locale} wide
+>
+  <div class="sec-head"><h2>{zh ? '数据研究' : 'Data & Research'}</h2></div>
+  <p class="data-lede">{L.lede}</p>
+
+  {ticker.length > 0 && (
+    <div class="ticker" style="margin-top:28px"><div class="ticker-in">
+      {ticker.map((item, i) => (
+        <div class="tick" style={`--i:${i}`}>
+          <a href={item.href} target="_blank" rel="noopener">
+            <div class="lb">{zh ? item.labelZh : item.labelEn}</div>
+            <span class="vl">{item.value}</span>
+            {item.delta && <span class:list={['dl', item.deltaClass]}>{item.delta}</span>}
+            <div class="note">{zh ? item.noteZh : item.noteEn}</div>
+          </a>
+        </div>
+      ))}
+    </div></div>
+  )}
+
+  <section class="stations">
+    {stations.map((s) => (
+      <div class="station">
+        {(zh ? s.badgeZh : s.badgeEn) && <span class="badge">{zh ? s.badgeZh : s.badgeEn}</span>}
+        <div class="en">{s.en}</div>
+        <h3><a href={`/${locale}/data/${s.slug}/`} transition:name={`station-${s.slug}`}>{zh ? s.zh : s.nameEn}</a></h3>
+        <div class="q">{zh ? s.questionZh : s.questionEn}</div>
+        <p>{zh ? s.descZh : s.descEn}</p>
+        <ul class="sf">
+          <li><span>{L.facts.cadence}</span>{zh ? s.cadenceZh : s.cadenceEn}</li>
+          <li><span>{L.facts.source}</span>{zh ? s.sourceZh : s.sourceEn}</li>
+          <li><span>{L.facts.access}</span>{zh ? s.accessZh : s.accessEn}</li>
+        </ul>
+        <div class="acts">
+          <a class="go" href={`/${locale}/data/${s.slug}/`}>{zh ? '了解详情' : 'Learn more'} →</a>
+          {s.url && <a class="ext" href={s.url} target="_blank" rel="noopener">{zh ? '外部入口' : 'External'} ↗</a>}
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section class="data-methods" aria-labelledby="dm-h">
+    <div class="sec-head">
+      <h2 id="dm-h">{L.methodsH}</h2>
+      <a href="https://invest.soulcreator.cn/method" target="_blank" rel="noopener">{L.methodsLink}</a>
+    </div>
+    <p class="dm-lede">{L.methodsLede}</p>
+    <dl class="dm-grid">
+      {L.methods.map((m) => (
+        <div>
+          <dt>{m.t}</dt>
+          <dd>{m.d}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="dm-note">
+      {L.methodsNote}
+      <a href="https://invest.soulcreator.cn/method" target="_blank" rel="noopener">{L.methodsNoteLink} ↗</a>
+    </p>
+  </section>
+
+  <div class="sec-head"><h2>{L.channelsH}</h2></div>
+  <section class="home-cols home-cols-2">
+    {channels.map((c) => (
+      <div class="side-card">
+        <h4>{c.name}</h4>
+        <div class="desc">{zh ? c.descZh : c.descEn}</div>
+        <a class="join" href={c.url} target="_blank" rel="noopener">✈ {zh ? '订阅' : 'Subscribe'} {c.handle} →</a>
+      </div>
+    ))}
+  </section>
+
+  <p class="data-footnote">{L.footnote}</p>
+</Base>

@@ -4,6 +4,8 @@ import { render } from 'astro:content';
 import { t, type Locale } from '../../../i18n';
 import { getPosts, formatDate } from '../../../lib/content';
 import { getToc } from '../../../lib/toc';
+import { brand } from '../../../data/site';
+import '../../../styles/charts.css';
 
 // Posts are written in Chinese; only zh pages are generated. The en writings
 // list links here directly (see writing/index.astro).
@@ -23,7 +25,7 @@ const toc = getToc(post.body ?? '');
 ---
 
 <Base
-  title={`${post.data.title} — SoulCreator`}
+  title={`${post.data.title} — ${brand[locale].name}`}
   description={post.data.description}
   locale={locale}
   noAlternate
@@ -31,7 +33,7 @@ const toc = getToc(post.body ?? '');
   back={{ href: `/${locale}/writing/`, label: t(locale, 'writing.h1') }}
 >
   <article class="prose">
-    <h1>{post.data.title}</h1>
+    <h1 transition:name={`post-${post.id}`}>{post.data.title}</h1>
     <p class="post-meta">
       <time datetime={formatDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time>
     </p>
@@ -40,4 +42,12 @@ const toc = getToc(post.body ?? '');
       <Content />
     </div>
   </article>
+  <script>
+    function ensureCharts() {
+      if (!document.querySelector('.chart-mount[data-chart]:not([data-mounted="1"])')) return;
+      import('../../../lib/charts/client');
+    }
+    document.addEventListener('astro:page-load', ensureCharts);
+    ensureCharts();
+  </script>
 </Base>

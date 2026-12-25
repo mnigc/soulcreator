@@ -2,105 +2,106 @@
 import Base from '../../layouts/BaseLayout.astro';
 import { t, localeParams, type Locale } from '../../i18n';
 import { getPosts, formatDate } from '../../lib/content';
+import { getTicker } from '../../lib/ticker';
+import { channels, stations, videos } from '../../data/site';
 
 export async function getStaticPaths() {
   return localeParams();
 }
 
 const locale = Astro.params.lang as Locale;
-const recentPosts = (await getPosts()).slice(0, 5);
+const zh = locale === 'zh';
+const posts = (await getPosts()).slice(0, 5);
+const ticker = await getTicker(locale);
+
+const L = zh ? {
+  latest: '最新观察', allPosts: '全部文章 →',
+  stationsH: '专业站', stationsLink: '数据与工具 →',
+  videosH: '视频', videosLink: '全部视频 →',
+  join: '✈ 订阅',
+  tickerEmpty: '数据同步中，去投资平台看实时数 →',
+} : {
+  latest: 'Latest writing', allPosts: 'All posts →',
+  stationsH: 'Professional stations', stationsLink: 'Data & tools →',
+  videosH: 'Videos', videosLink: 'All videos →',
+  join: '✈ Subscribe',
+  tickerEmpty: 'Data syncing — see live numbers on the platform →',
+};
 ---
 
-<Base title={t(locale, 'meta.home.title')} description={t(locale, 'meta.home.desc')} locale={locale}>
-  <article class="prose">
-    <h1 id="hello" set:html={t(locale, 'home.hello')} />
-    <!-- 打字机问候:循环用各种语言打字自我介绍。
-         渐进增强——上方静态标题供 SEO 与无 JS 场景,尊重 prefers-reduced-motion;
-         👋 始终在场,内联排布使其随文本伸缩自然左右移动。 -->
-    <script is:inline define:vars={{ startIdx: locale === 'en' ? 1 : 0 }}>
-      (function () {
-        var h1 = document.getElementById('hello');
-        if (!h1) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+<Base title={t(locale, 'meta.home.title')} description={t(locale, 'meta.home.desc')} locale={locale} wide>
+  <div class="ticker"><div class="ticker-in">
+    {ticker.length > 0 ? ticker.map((item, i) => (
+      <div class="tick" style={`--i:${i}`}>
+        <a href={item.href} target="_blank" rel="noopener">
+          <div class="lb">{zh ? item.labelZh : item.labelEn}</div>
+          <span class="vl">{item.value}</span>
+          {item.delta && <span class:list={['dl', item.deltaClass]}>{item.delta}</span>}
+          <div class="note">{zh ? item.noteZh : item.noteEn}</div>
+        </a>
+      </div>
+    )) : (
+      <div class="tick"><a href="https://invest.soulcreator.cn" target="_blank" rel="noopener">
+        <div class="lb">{zh ? '宏观数据' : 'Macro data'}</div>
+        <span class="vl">—</span>
+        <div class="note">{L.tickerEmpty}</div>
+      </a></div>
+    )}
+  </div></div>
 
-        // 每条问候 = [名字前的文字, 名字, 名字后的文字];名字按各语言的准确写法:
-        // 中文汉字 / 拉丁字母用拼音 / 日语直接用汉字 / 韩语按现代音译 / 俄语按帕拉第音译
-        var list = [
-          ['你好，我是', '郭超', '。'],
-          ["Hi, I'm ", 'Guochao', '.'],
-          ['Olá, eu sou o ', 'Guochao', '.'],
-          ['Hola, soy ', 'Guochao', '.'],
-          ['Bonjour, je suis ', 'Guochao', '.'],
-          ['Hallo, ich bin ', 'Guochao', '.'],
-          ['こんにちは、', '郭超', 'です。'],
-          ['안녕하세요, 저는 ', '궈차오', '입니다.'],
-          ['Привет, я ', 'Го Чао', '.']
-        ];
+  <div class="sec-head"><h2>{L.latest}</h2><a href={`/${locale}/writing/`}>{L.allPosts}</a></div>
+  <section>
+    {posts.map((post) => (
+      <article class="post-item">
+        <time datetime={formatDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time>
+        <div>
+          {post.data.category && <div class="tag">{post.data.category}</div>}
+          <h3><a href={`/zh/writing/${post.id}/`} lang={zh ? undefined : 'zh-CN'} transition:name={`post-${post.id}`}>{post.data.title}</a></h3>
+          {post.data.description && <p>{post.data.description}</p>}
+        </div>
+      </article>
+    ))}
+  </section>
 
-        var wave = h1.querySelector('.wave');
-        h1.setAttribute('aria-label', h1.textContent.replace('👋', '').trim());
-        var box = document.createElement('span');
-        box.setAttribute('aria-hidden', 'true');
-        h1.textContent = '';
-        h1.appendChild(box);
-        h1.appendChild(wave);
+  <div class="sec-head"><h2>{L.stationsH}</h2><a href={`/${locale}/data/`}>{L.stationsLink}</a></div>
+  <section class="stations">
+    {stations.map((s) => (
+      <div class="station">
+        {(zh ? s.badgeZh : s.badgeEn) && <span class="badge">{zh ? s.badgeZh : s.badgeEn}</span>}
+        <div class="en">{s.en}</div>
+        <h3><a href={`/${locale}/data/${s.slug}/`} transition:name={`station-${s.slug}`}>{zh ? s.zh : s.nameEn}</a></h3>
+        <div class="q">{zh ? s.questionZh : s.questionEn}</div>
+        <p>{zh ? s.descZh : s.descEn}</p>
+        <div class="acts">
+          <a class="go" href={`/${locale}/data/${s.slug}/`}>{zh ? '了解详情' : 'Learn more'} →</a>
+        </div>
+      </div>
+    ))}
+  </section>
 
-        var segs, timer, idx = startIdx;
+  {/* 视频区:还没视频,先隐藏;上线时把本注释翻开即可恢复(卡片数据在 site.ts videos) */}
+  {/* <div class="sec-head"><h2>{L.videosH}</h2><a href={`/${locale}/video/`}>{L.videosLink}</a></div>
+  <section class="videos">
+    {videos.map((v) => (
+      <div class="video" data-tone={v.tone}>
+        <div class="thumb">
+          <span class="play">▶</span><span class="dur">{v.dur}</span>
+          <div class="big">{zh ? v.bigZh : v.bigEn}</div>
+        </div>
+        <h3>{zh ? v.subZh : v.subEn}</h3>
+        <p>{zh ? v.metaZh : v.metaEn}</p>
+      </div>
+    ))}
+  </section> */}
 
-        function startGreeting() {
-          var g = list[idx];
-          segs = [
-            { el: document.createElement('span'), full: g[0] },
-            { el: document.createElement('em'), full: g[1] },
-            { el: document.createElement('span'), full: g[2] }
-          ];
-          segs[1].el.className = 'accent';
-          var si = 0, ci = 0;
-          segs.forEach(function (s) { box.appendChild(s.el); });
-          (function step() {
-            if (si >= segs.length) { timer = setTimeout(erase, 2200); return; }
-            var s = segs[si];
-            if (ci < s.full.length) {
-              s.el.textContent = s.full.slice(0, ++ci);
-              timer = setTimeout(step, 55 + Math.random() * 60);
-            } else { si++; ci = 0; step(); }
-          })();
-        }
-
-        function erase() {
-          for (var si = segs.length - 1; si >= 0; si--) {
-            var s = segs[si];
-            if (s.el.textContent) {
-              s.el.textContent = s.el.textContent.slice(0, -1);
-              timer = setTimeout(erase, 26);
-              return;
-            }
-          }
-          idx = (idx + 1) % list.length;
-          timer = setTimeout(startGreeting, 350);
-        }
-
-        startGreeting();
-      })();
-    </script>
-    <p class="lede">{t(locale, 'home.intro')}</p>
-    <p class="callout">{t(locale, 'home.notice')}</p>
-
-    <section class="home-section" id="writing">
-      <h2>{t(locale, 'home.writing.title')}</h2>
-      <ul class="post-list">
-        {recentPosts.map((post) => (
-          <li class="post-row">
-            <a href={`/zh/writing/${post.id}/`}>{post.data.title}</a>
-            <span class="leader" aria-hidden="true"></span>
-            <time datetime={formatDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time>
-          </li>
-        ))}
-        <li class="post-row post-row-more">
-          <a href={`/${locale}/writing/`}>{t(locale, 'home.writing.all')} <span class="arr" aria-hidden="true">→</span></a>
-          <span class="leader" aria-hidden="true"></span>
-        </li>
-      </ul>
-    </section>
-  </article>
+  <div class="sec-head"><h2>{zh ? '频道' : 'Channels'}</h2></div>
+  <section class="chan-grid">
+    {channels.map((c) => (
+      <div class="chan-card">
+        <h3>{c.name}</h3>
+        <p class="desc">{zh ? c.descZh : c.descEn}</p>
+        <a class="join" href={c.url} target="_blank" rel="noopener">{L.join} {c.handle} →</a>
+      </div>
+    ))}
+  </section>
 </Base>

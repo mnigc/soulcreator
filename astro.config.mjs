@@ -3,6 +3,9 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://soulcreator.cn',
+  redirects: {
+    '/': '/zh',
+  },
   integrations: [sitemap()],
   markdown: {
     shikiConfig: {

@@ -1,0 +1,182 @@
+/* 文章内嵌交互图表（Observable Plot）——纸张报纸风 + 深色适配 */
+
+.chart-mount {
+  margin: 2.2rem 0 2.6rem;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.chart-card {
+  position: relative;
+  margin: 0;
+  padding: 22px 26px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--fg);
+}
+
+.chart-accent { width: 40px; height: 4px; background: #0E4D3C; margin-bottom: 14px; }
+[data-theme='dark'] .chart-accent { background: var(--green); }
+
+.prose .chart-title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  margin: 0 0 4px;
+  color: var(--fg);
+}
+
+.prose .chart-sub {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0;
+}
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.chart-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.chart-card .chart-tab {
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fg);
+  background: transparent;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  cursor: pointer;
+}
+.chart-card .chart-tab:last-child { border-right: 0; }
+.chart-card .chart-tab:hover { background: var(--green-soft); color: var(--fg); }
+.chart-card .chart-tab.is-active,
+.chart-card .chart-tab.is-active:hover { background: #0E4D3C; color: #FAF6EE; }
+
+.chart-extra { display: flex; align-items: center; gap: 12px; }
+.chart-from {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0;
+}
+.chart-from input[type='date'] {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 5px 9px;
+  line-height: 1.4;
+}
+
+.chart-meta-line {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--fg);
+}
+.chart-legend-item { display: inline-flex; align-items: center; gap: 8px; }
+.chart-swatch { display: inline-block; width: 18px; height: 3px; border-radius: 1px; flex-shrink: 0; }
+
+.chart-stage {
+  position: relative;
+  margin-top: 8px;
+  min-height: 200px;
+  touch-action: pan-y;
+}
+.chart-stage > svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.chart-tip {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  min-width: 168px;
+  max-width: 250px;
+  padding: 9px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.1);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--fg);
+}
+[data-theme='dark'] .chart-tip { box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
+.chart-tip-head { font-weight: 700; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.chart-tip-row { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+.chart-tip-row b { font-weight: 600; font-family: var(--font-mono); }
+.chart-tip-sub { margin-top: 3px; padding-top: 3px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11.5px; }
+
+.chart-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+.chart-source { font-size: 12px; color: var(--muted); }
+.chart-dl { display: inline-flex; align-items: center; gap: 12px; }
+
+.chart-card .chart-btn {
+  padding: 3px 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--green);
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+.prose .chart-btn:hover { color: var(--red); }
+.chart-card .chart-btn:disabled { opacity: 0.5; cursor: wait; }
+.chart-status { font-size: 12px; color: var(--green); }
+
+.chart-error { font-size: 13px; color: var(--muted); margin: 0; }
+
+@media (max-width: 640px) {
+  .chart-mount { margin: 1.8rem 0 2.2rem; }
+  .chart-card { padding: 18px 16px 14px; }
+  .prose .chart-title { font-size: 17.5px; }
+  .chart-controls { flex-direction: column; align-items: stretch; gap: 10px; }
+  .chart-tabs { display: flex; width: 100%; }
+  .chart-card .chart-tab { flex: 1; padding: 9px 8px; text-align: center; }
+  .chart-from { justify-content: space-between; }
+  .chart-card .chart-btn { padding: 8px 6px; font-size: 12px; }
+}

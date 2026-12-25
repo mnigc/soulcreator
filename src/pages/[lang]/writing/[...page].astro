@@ -2,6 +2,7 @@
 import Base from '../../../layouts/BaseLayout.astro';
 import { t, locales, type Locale } from '../../../i18n';
 import { getPosts, formatDate } from '../../../lib/content';
+import { brand } from '../../../data/site';
 
 /** 写作索引分页:每页 20 篇,量大了列表页也不会变重。 */
 export async function getStaticPaths({ paginate }) {
@@ -11,29 +12,99 @@ export async function getStaticPaths({ paginate }) {
 
 const { page } = Astro.props;
 const locale = Astro.params.lang as Locale;
+const zh = locale === 'zh';
 const pageStatus = t(locale, 'writing.page')
   .replace('{current}', String(page.currentPage))
   .replace('{total}', String(page.lastPage));
+
+const L = zh ? {
+  all: '全部文章',
+  count: (n: number) => `共 ${n} 篇`,
+  order: '按发布时间倒序',
+  category: '观察手记',
+  read: '阅读全文',
+  minutes: (n: number) => `约 ${n} 分钟`,
+} : {
+  all: 'All posts',
+  count: (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`,
+  order: 'Newest first',
+  category: 'Notes',
+  read: 'Read',
+  minutes: (n: number) => `${n} min read`,
+};
+
+// 中文按 450 字/分钟估算阅读时长,列表里给用户一个时间预期。
+const readingMinutes = (body: string | undefined) =>
+  Math.max(1, Math.ceil((body ?? '').replace(/\s+/g, '').length / 450));
 ---
 
-<Base title={`${t(locale, 'writing.h1')} — SoulCreator`} description={t(locale, 'writing.desc')} locale={locale}>
-  <article class="prose">
-    <h1>{t(locale, 'writing.h1')}</h1>
-    <p class="section-desc">
-      {locale === 'en' && t(locale, 'writing.enNotice')}
-      {locale === 'zh' && t(locale, 'writing.desc')}
+<Base
+  title={`${t(locale, 'writing.h1')} — ${brand[locale].name}`}
+  description={t(locale, 'writing.desc')}
+  locale={locale}
+  wide
+>
+  <div class="obs-page">
+    <div class="sec-head obs-head">
+      <h1>{t(locale, 'writing.h1')}</h1>
+      <span class="obs-total">{L.count(page.total)}</span>
+    </div>
+    <p class="data-lede obs-lede">
+      {t(locale, 'writing.desc')}
+      {!zh && <> {t(locale, 'writing.enNotice')}</>}
     </p>
-    <ul class="post-list">
-      {page.data.map((post) => (
-        <li class="post-row">
-          <a href={`/zh/writing/${post.id}/`}>{post.data.title}</a>
-          <span class="leader" aria-hidden="true"></span>
-          <time datetime={formatDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time>
-        </li>
-      ))}
+
+    <div class="obs-toolbar">
+      <span class="obs-toolbar-title">{L.all}</span>
+      <span class="obs-toolbar-meta">
+        {L.order}{page.lastPage > 1 && ` · ${pageStatus}`}
+      </span>
+    </div>
+
+    <ul class="obs-list">
+      {page.data.map((post, index) => {
+        const isoDate = formatDate(post.data.pubDate);
+        const [year, month, day] = isoDate.split('-');
+        return (
+          <li class="obs-item" style={`--i:${index}`}>
+            <a
+              class="obs-card"
+              href={`/zh/writing/${post.id}/`}
+              lang={zh ? undefined : 'zh-CN'}
+              transition:name={`post-${post.id}`}
+            >
+              <div class="obs-date-col">
+                <time class="obs-date" datetime={isoDate}>
+                  <span class="obs-year">{year}</span>
+                  <span class="obs-day">{month}.{day}</span>
+                </time>
+              </div>
+
+              <div class="obs-body">
+                <div class="obs-meta">
+                  <span class="obs-tag">{post.data.category ?? L.category}</span>
+                  <span class="obs-reading">{L.minutes(readingMinutes(post.body))}</span>
+                </div>
+                <h2 class="obs-title">{post.data.title}</h2>
+                {post.data.description && <p class="obs-excerpt">{post.data.description}</p>}
+              </div>
+
+              <div class="obs-action" aria-hidden="true">
+                <span class="obs-arrow">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+                <span class="obs-read-label">{L.read}</span>
+              </div>
+            </a>
+          </li>
+        );
+      })}
     </ul>
+
     {page.lastPage > 1 && (
-      <nav class="pager" aria-label={t(locale, 'nav.label')}>
+      <nav class="pager obs-pager" aria-label={t(locale, 'nav.label')}>
         {page.url.prev ? (
           <a href={page.url.prev}><span class="arr arr-prev" aria-hidden="true">←</span> {t(locale, 'writing.prev')}</a>
         ) : <span class="pager-slot" aria-hidden="true"></span>}
@@ -43,5 +114,5 @@ const pageStatus = t(locale, 'writing.page')
         ) : <span class="pager-slot" aria-hidden="true"></span>}
       </nav>
     )}
-  </article>
+  </div>
 </Base>

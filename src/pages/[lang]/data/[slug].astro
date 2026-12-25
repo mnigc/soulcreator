@@ -1,0 +1,94 @@
+---
+import Base from '../../../layouts/BaseLayout.astro';
+import { render } from 'astro:content';
+import { locales, type Locale } from '../../../i18n';
+import { getStationDocs } from '../../../lib/content';
+import { getToc } from '../../../lib/toc';
+import { stations, brand } from '../../../data/site';
+
+export async function getStaticPaths() {
+  const paths = await Promise.all(
+    locales.map(async (lang) => {
+      const docs = await getStationDocs(lang);
+      return [...docs].map(([slug, entry]) => ({
+        params: { lang, slug },
+        props: { entry },
+      }));
+    }),
+  );
+  return paths.flat();
+}
+
+const { entry } = Astro.props;
+const locale = Astro.params.lang as Locale;
+const zh = locale === 'zh';
+const station = stations.find((s) => s.slug === Astro.params.slug)!;
+const { Content } = await render(entry);
+const toc = getToc(entry.body ?? '');
+
+const facts = [
+  { k: zh ? '更新' : 'Cadence', v: zh ? station.cadenceZh : station.cadenceEn },
+  { k: zh ? '来源' : 'Source', v: zh ? station.sourceZh : station.sourceEn },
+  { k: zh ? '访问' : 'Access', v: zh ? station.accessZh : station.accessEn },
+];
+---
+
+<Base
+  title={`${entry.data.title} — ${brand[locale].name}`}
+  description={entry.data.description}
+  locale={locale}
+  outline={toc}
+  back={{ href: `/${locale}/data/`, label: zh ? '数据与工具' : 'Data & Research' }}
+>
+  <article class="prose">
+    <header class="station-hero">
+      <p class="kicker">
+        {station.en}
+        {(zh ? station.badgeZh : station.badgeEn) && <span class="badge">{zh ? station.badgeZh : station.badgeEn}</span>}
+      </p>
+      <h1 transition:name={`station-${station.slug}`}>{zh ? station.zh : station.nameEn}</h1>
+      <p class="station-q">{zh ? station.questionZh : station.questionEn}</p>
+      <p class="lede">{entry.data.description}</p>
+      <ul class="sf sf-on-dark">
+        {facts.map((f) => (
+          <li><span>{f.k}</span>{f.v}</li>
+        ))}
+      </ul>
+      {station.url && (
+        <a class="hero-go" href={station.url} target="_blank" rel="noopener">
+          {zh ? station.ctaZh : station.ctaEn}
+          <span class="arr" aria-hidden="true">↗</span>
+        </a>
+      )}
+    </header>
+
+    {station.shots && station.shots.length > 0 && (
+      <section class="station-shots" aria-label={zh ? '界面预览' : 'Interface preview'}>
+        {station.shots.map((shot) => (
+          <figure>
+            <a href={shot.src} target="_blank" rel="noopener">
+              <img src={shot.src} alt={zh ? shot.altZh : shot.altEn} width="1280" height="800" loading="lazy" decoding="async" />
+            </a>
+            {(shot.capZh || shot.capEn) && <figcaption>{zh ? shot.capZh : shot.capEn}</figcaption>}
+          </figure>
+        ))}
+      </section>
+    )}
+
+    <div class="prose-md">
+      <Content />
+    </div>
+
+    <div style="margin-top: 32px;">
+      <em-stations current={station.slug} lang={locale} mode="bar">
+        <nav aria-label={zh ? '专业站导航' : 'Research stations'} style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px;">
+          <a href={`/${locale}/data/`}>{brand[locale].name}</a>
+          {stations.filter((s) => s.slug !== station.slug).map((s) => (
+            <a href={`/${locale}/data/${s.slug}/`}>{zh ? s.zh : s.nameEn}</a>
+          ))}
+        </nav>
+      </em-stations>
+      <script is:inline type="module" src="/embed/stations.js"></script>
+    </div>
+  </article>
+</Base>

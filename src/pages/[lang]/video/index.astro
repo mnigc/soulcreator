@@ -1,0 +1,38 @@
+---
+import Base from '../../../layouts/BaseLayout.astro';
+import { localeParams, type Locale } from '../../../i18n';
+import { videos, brand } from '../../../data/site';
+
+export async function getStaticPaths() {
+  return localeParams();
+}
+
+const locale = Astro.params.lang as Locale;
+const zh = locale === 'zh';
+---
+
+<Base
+  title={`${zh ? '视频' : 'Videos'} — ${brand[locale].name}`}
+  description={zh ? '经济机制长视频:一期讲透一个机制,附口播稿全文、图表与数据来源。' : 'Long-form economics videos: one mechanism per episode, with transcripts, charts and sources.'}
+  locale={locale} wide
+>
+  <div class="sec-head"><h2>{zh ? '视频' : 'Videos'}</h2></div>
+  <p style="color:var(--muted);max-width:44em">
+    {zh
+      ? '不露脸的经济讲解长视频。一期只讲一个机制，先有故事，再有道理。每期发布时，这里同步上线口播稿全文、图表和数据来源——平台流量是租的，这一页是自己的。'
+      : 'Faceless long-form economics explainers. One mechanism per episode, story first. Each release gets a page here with the full transcript, charts and data sources.'}
+  </p>
+  <section class="videos">
+    {videos.map((v) => (
+      <div class="video" data-tone={v.tone}>
+        <div class="thumb">
+          <span class="play">▶</span><span class="dur">{v.dur}</span>
+          <div class="big">{zh ? v.bigZh : v.bigEn}</div>
+        </div>
+        <h3>{zh ? v.titleZh : v.titleEn}</h3>
+        <p>{zh ? v.subZh : v.subEn}</p>
+        <p>{zh ? v.metaZh : v.metaEn}</p>
+      </div>
+    ))}
+  </section>
+</Base>
