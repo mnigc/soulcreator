@@ -8,6 +8,7 @@
  *   theme    auto（默认，跟随宿主 html[data-theme]） | light | dark
  *   target   链接打开方式，默认 _blank（跨站跳转保留当前仪表盘）
  *   src      远端 stations.json 地址，默认 https://soulcreator.cn/embed/stations.json
+ *   donate   是否显示捐赠入口，默认 on（支付宝扫码）；传 off 可单独关闭
  *
  * 样式覆盖：宿主 CSS 变量 --em-accent / --em-bg / --em-card-bg / --em-border / --em-text / --em-muted 可穿透 Shadow DOM 生效。
  */
@@ -64,6 +65,251 @@
     if (dt === 'dark') return true;
     if (dt === 'light') return false;
     return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
+  /* ── 捐赠入口：所有接入 <em-stations> 的专业站共用同一个入口与弹窗 ── */
+  var DONATE_QR_SRC = 'https://soulcreator.cn/donate/alipay.jpg';
+  var DONATE_TEXT = {
+    zh: {
+      btn: '支持项目',
+      title: '支持项目',
+      sub: '如果这些工具帮到了你，欢迎请我喝杯咖啡 ☕',
+      card: '支付宝',
+      qrAlt: '支付宝收款二维码',
+      hint: '打开支付宝，扫一扫上方二维码',
+      qrFail: '二维码加载失败，请稍后重试',
+      foot: '资金将用于数据 API 调用、服务器与个人维护时间。',
+      close: '关闭',
+    },
+    en: {
+      btn: 'Support this project',
+      title: 'Support this project',
+      sub: 'If these tools help you, feel free to buy me a coffee ☕',
+      card: 'Alipay',
+      qrAlt: 'Alipay payment QR code',
+      hint: 'Open Alipay and scan the QR code above',
+      qrFail: 'Failed to load the QR code, please try again later',
+      foot: 'Funds go to data API calls, servers and maintenance time.',
+      close: 'Close',
+    },
+  };
+  var DONATE_STYLES = `
+    .emd-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.6);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+    .emd-panel {
+      width: 100%;
+      max-width: 380px;
+      align-self: center;
+      padding: 20px;
+      border: 1px solid #e3ded2;
+      border-radius: 10px;
+      background: #fffdf9;
+      color: #1d2924;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+    }
+    .emd-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e9e4d8;
+    }
+    .emd-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .emd-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #6b665b;
+    }
+    .emd-close {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid #e3ded2;
+      border-radius: 5px;
+      background: transparent;
+      color: #8a8478;
+      cursor: pointer;
+    }
+    .emd-close:hover {
+      background: #f4f0e6;
+      color: #1d2924;
+    }
+    .emd-body {
+      display: flex;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .emd-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      padding: 16px;
+      border: 1px solid #e9e4d8;
+      border-radius: 8px;
+      background: #f7f4ee;
+    }
+    .emd-card-title {
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .emd-qr-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 180px;
+      height: 180px;
+      padding: 8px;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .emd-qr {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .emd-qr-fallback {
+      padding: 8px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #8a8478;
+      text-align: center;
+    }
+    .emd-hint {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #8a8478;
+    }
+    .emd-foot {
+      margin: 16px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid #e9e4d8;
+      font-size: 10px;
+      letter-spacing: 0.02em;
+      color: #8a8478;
+      text-align: center;
+    }
+  `;
+
+  var donateOverlay = null;
+  var donatePrevOverflow = '';
+  var donateLastFocus = null;
+
+  function ensureDonateStyle() {
+    if (document.getElementById('em-donate-style')) return;
+    var st = document.createElement('style');
+    st.id = 'em-donate-style';
+    st.textContent = DONATE_STYLES;
+    document.head.appendChild(st);
+  }
+
+  function closeDonate() {
+    if (!donateOverlay) return;
+    document.removeEventListener('keydown', onDonateKeydown);
+    donateOverlay.parentNode && donateOverlay.parentNode.removeChild(donateOverlay);
+    donateOverlay = null;
+    document.body.style.overflow = donatePrevOverflow;
+    if (donateLastFocus && typeof donateLastFocus.focus === 'function') {
+      try { donateLastFocus.focus(); } catch (e) { /* ignore */ }
+    }
+    donateLastFocus = null;
+  }
+
+  function onDonateKeydown(e) {
+    if (e.key === 'Escape') closeDonate();
+  }
+
+  function openDonate(lang) {
+    if (typeof document === 'undefined') return;
+    if (donateOverlay) return;
+    var t = DONATE_TEXT[lang] || DONATE_TEXT.zh;
+    ensureDonateStyle();
+
+    var overlay = document.createElement('div');
+    overlay.className = 'emd-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'emd-title');
+    overlay.innerHTML =
+      '<div class="emd-panel">' +
+        '<div class="emd-head">' +
+          '<div>' +
+            '<h2 class="emd-title" id="emd-title">' + esc(t.title) + '</h2>' +
+            '<p class="emd-sub">' + esc(t.sub) + '</p>' +
+          '</div>' +
+          '<button class="emd-close" type="button" aria-label="' + esc(t.close) + '">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>' +
+            '</svg>' +
+          '</button>' +
+        '</div>' +
+        '<div class="emd-body">' +
+          '<section class="emd-card">' +
+            '<div class="emd-card-title">' + esc(t.card) + '</div>' +
+            '<div class="emd-qr-wrap"><img class="emd-qr" src="' + esc(DONATE_QR_SRC) + '" alt="' + esc(t.qrAlt) + '" loading="lazy" decoding="async"></div>' +
+            '<div class="emd-hint">' + esc(t.hint) + '</div>' +
+          '</section>' +
+        '</div>' +
+        '<p class="emd-foot">' + esc(t.foot) + '</p>' +
+      '</div>';
+
+    var img = overlay.querySelector('.emd-qr');
+    if (img) {
+      img.addEventListener('error', function () {
+        var wrap = overlay.querySelector('.emd-qr-wrap');
+        if (wrap) wrap.innerHTML = '<div class="emd-qr-fallback">' + esc(t.qrFail) + '</div>';
+      });
+    }
+
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) closeDonate();
+    });
+    var closeBtn = overlay.querySelector('.emd-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeDonate);
+
+    donateLastFocus = document.activeElement;
+    donatePrevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onDonateKeydown);
+    document.body.appendChild(overlay);
+    donateOverlay = overlay;
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function donateButtonHtml(lang, cls) {
+    var t = DONATE_TEXT[lang] || DONATE_TEXT.zh;
+    return (
+      '<button class="em-donate' + (cls ? ' ' + cls : '') + '" type="button" data-em-donate title="' + esc(t.btn) + '" aria-label="' + esc(t.btn) + '">' +
+        '<svg class="em-donate-icon" width="14" height="14" viewBox="0 0 24 24" fill="url(#emDonateGrad)" stroke="url(#emDonateGrad)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<defs><linearGradient id="emDonateGrad" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#ff6b9a"/><stop offset="55%" stop-color="#ff8a5b"/><stop offset="100%" stop-color="#ffb84d"/>' +
+          '</linearGradient></defs>' +
+          '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>' +
+        '</svg>' +
+      '</button>'
+    );
   }
 
   var STYLES = `
@@ -167,6 +413,39 @@
       line-height: 16px;
     }
 
+    /* ── 捐赠入口：bar 模式贴右，grid 模式与「全部方法」并排 ── */
+    .em-donate {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      padding: 0;
+      margin-left: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .em-donate:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .em-donate-icon {
+      display: block;
+      animation: em-donate-pulse 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 1px 2px rgba(255, 107, 154, 0.35));
+    }
+    .em-donate:hover .em-donate-icon { animation-duration: 1.2s; }
+    @keyframes em-donate-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
     /* ── grid 模式：卡片矩阵 ── */
     .grid { display: flex; flex-direction: column; gap: 12px; }
     .grid-head {
@@ -177,6 +456,8 @@
       gap: 8px 16px;
     }
     .grid-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .grid-tools { display: inline-flex; align-items: center; gap: 10px; }
+    .grid-tools .em-donate { margin-left: 0; }
     .grid-more { font-size: 12px; color: var(--accent); }
     .grid-more:hover { text-decoration: underline; }
     .grid-list {
@@ -229,6 +510,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .pill { transition: none; }
+      .em-donate-icon { animation: none; }
     }
   `;
 
@@ -239,11 +521,24 @@
       this._data = FALLBACK;
       this._rawJson = JSON.stringify(FALLBACK);
       this._observer = null;
+      this._onClick = null;
     }
 
     connectedCallback() {
       if (!this.shadowRoot) this._root = this.attachShadow({ mode: 'open' });
       else this._root = this.shadowRoot;
+      var self = this;
+      if (!this._onClick) {
+        // 事件委托：render() 会重写 shadow 内容，所以监听挂在不销毁的 shadowRoot 上
+        this._onClick = function (e) {
+          var target = e.target;
+          var btn = target && target.closest ? target.closest('[data-em-donate]') : null;
+          if (!btn) return;
+          e.preventDefault();
+          openDonate(self.lang);
+        };
+      }
+      this._root.addEventListener('click', this._onClick);
       this.render();
       this.syncTheme();
       this.loadRemote();
@@ -263,7 +558,7 @@
     }
 
     static get observedAttributes() {
-      return ['mode', 'lang', 'current', 'theme'];
+      return ['mode', 'lang', 'current', 'theme', 'donate'];
     }
 
     attributeChangedCallback(name) {
@@ -328,6 +623,7 @@
       var d = this._data;
       var zh = lang === 'zh';
       var self = this;
+      var donateHtml = this.getAttribute('donate') === 'off' ? '' : donateButtonHtml(lang);
 
       function linkHref(s) {
         var raw = s.kind !== 'local' && s.url ? s.url : s.detailUrl[lang];
@@ -358,6 +654,7 @@
             '<span class="sep" aria-hidden="true"></span>' +
             '<span class="label">' + (zh ? '专业站' : 'Stations') + '</span>' +
             '<ul class="items">' + pills + '</ul>' +
+            donateHtml +
           '</nav>';
       } else {
         var cards = '';
@@ -390,9 +687,12 @@
           '<div class="em-root grid" data-dark="' + (isDarkMode(this) ? 'true' : 'false') + '">' +
             '<div class="grid-head">' +
               '<span class="grid-title">' + esc(d.brand.name[lang]) + ' · ' + (zh ? '专业站矩阵' : 'Research Stations') + '</span>' +
-              '<a class="grid-more" href="' + esc(withUtm(d.brand.dataHub[lang], current || 'main')) + '"' + targetAttr + '>' +
-                (zh ? '全部方法与详细介绍 →' : 'Methods & guides →') +
-              '</a>' +
+              '<span class="grid-tools">' +
+                '<a class="grid-more" href="' + esc(withUtm(d.brand.dataHub[lang], current || 'main')) + '"' + targetAttr + '>' +
+                  (zh ? '全部方法与详细介绍 →' : 'Methods & guides →') +
+                '</a>' +
+                donateHtml +
+              '</span>' +
             '</div>' +
             '<ul class="grid-list">' + cards + '</ul>' +
           '</div>';
