@@ -44,3 +44,7 @@ coverage/
 
 # ZCode local workspace
 .zcode/
+
+# WorkBuddy AI workspace memory / local state (never commit)
+.workbuddy-ai/
+.workbuddy/
