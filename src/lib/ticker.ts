@@ -1,7 +1,9 @@
 // 首页数据条:构建时从 macroedge 公开 API 取数。
-// 静态站只在部署时刷新;要每日更新,给部署加每日定时重建,或在 invest API 加 CORS 后改客户端拉取。
-// 取数失败返回 null,页面显示占位符,绝不编造数字。
+// 静态站只在部署时刷新;要每日更新,给部署加每日定时重建,或在 API 加 CORS 后改客户端拉取。
+// 拉取失败会重试,仍失败则回退到最近一次成功写入的快照(真实历史数据,带原 asOf 日期),绝不编造数字。
 
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import type { Locale } from '../i18n';
 
 export interface TickerItem {
@@ -12,33 +14,66 @@ export interface TickerItem {
   deltaClass?: 'up' | 'down' | '';
   noteZh: string;
   noteEn: string;
-  /** 点击后落到 invest 平台对应的解读页 */
+  /** 点击后落到 macroedge 平台对应的解读页 */
   href: string;
 }
 
 const ORIGIN = 'https://macroedge.soulcreator.cn';
 const API = `${ORIGIN}/api/v1`;
+const SNAPSHOT_FILE = path.resolve('src/data/ticker-snapshot.json');
 
-async function getJson(path: string): Promise<any | null> {
+interface RawTickerData {
+  liq: any | null;
+  consensus: any | null;
+  fetchedAt?: string;
+}
+
+async function getJsonOnce(urlPath: string): Promise<any | null> {
+  const res = await fetch(`${API}/${urlPath}`, { signal: AbortSignal.timeout(12000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  if (!json?.success) throw new Error('API success=false');
+  return json.data;
+}
+
+async function getJson(urlPath: string, retries = 3): Promise<any | null> {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      return await getJsonOnce(urlPath);
+    } catch (err: any) {
+      const reason = err?.cause?.code || err?.message || String(err);
+      console.warn(`[ticker] 拉取 ${urlPath} 第 ${attempt}/${retries} 次失败：${reason}`);
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, attempt * 1500));
+      }
+    }
+  }
+  return null;
+}
+
+async function readSnapshot(): Promise<RawTickerData | null> {
   try {
-    const res = await fetch(`${API}/${path}`, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json?.success ? json.data : null;
+    const raw = JSON.parse(await readFile(SNAPSHOT_FILE, 'utf8'));
+    return raw?.liq || raw?.consensus ? raw : null;
   } catch {
     return null;
+  }
+}
+
+async function saveSnapshot(data: RawTickerData): Promise<void> {
+  try {
+    await writeFile(SNAPSHOT_FILE, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  } catch (err: any) {
+    console.warn(`[ticker] 快照写入失败（忽略）：${err?.message || err}`);
   }
 }
 
 const fmt = (n: number, digits = 2) =>
   n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-export async function getTicker(locale: Locale = 'zh'): Promise<TickerItem[]> {
+function buildTicker(raw: RawTickerData, locale: Locale): TickerItem[] {
+  const { liq, consensus } = raw;
   const zh = locale === 'zh';
-  const [liq, consensus] = await Promise.all([
-    getJson('analysis/liquidity.json'),
-    getJson('analysis/macro-consensus.json'),
-  ]);
 
   const items: TickerItem[] = [];
 
@@ -85,4 +120,36 @@ export async function getTicker(locale: Locale = 'zh'): Promise<TickerItem[]> {
   }
 
   return items;
+}
+
+// 同一进程内多个页面(zh/en 首页与数据页)共享一次取数结果
+let dataPromise: Promise<RawTickerData> | null = null;
+
+function loadData(): Promise<RawTickerData> {
+  if (!dataPromise) {
+    dataPromise = (async () => {
+      const [liq, consensus] = await Promise.all([
+        getJson('analysis/liquidity.json'),
+        getJson('analysis/macro-consensus.json'),
+      ]);
+      const live: RawTickerData = { liq, consensus, fetchedAt: new Date().toISOString() };
+      // 实时数据能组成有效指标卡才采用并更新快照；否则回退本地快照
+      if (buildTicker(live, 'zh').length > 0) {
+        await saveSnapshot(live);
+        return live;
+      }
+      const snap = await readSnapshot();
+      if (snap) {
+        console.warn(`[ticker] 线上 API 本次不可用，使用本地快照（抓取于 ${snap.fetchedAt || '未知'}）构建。`);
+        return snap;
+      }
+      return live;
+    })();
+  }
+  return dataPromise;
+}
+
+export async function getTicker(locale: Locale = 'zh'): Promise<TickerItem[]> {
+  const raw = await loadData();
+  return buildTicker(raw, locale);
 }
