@@ -1,11 +1,11 @@
 ---
-title: 个人投资平台 · MacroPilot
+title: 个人投资平台 · MacroInvest
 description: 七个策略引擎（定投、体制、波动率目标、估值锚、情绪、漂移、财报）共用一个纸面执行器，把宏观判断落成一张目标权重表。
 ---
 
 ## 这个站回答什么问题
 
-**「宏观判断怎么落成仓位？」** 个人投资平台（MacroPilot）是我的策略研究与智能投顾系统：把对宏观的判断写进规则，让规则输出一张目标权重表，再由一个共享的纸面执行器去执行。它不预测点位，只回答「按这套规则，现在该拿多少仓位、各拿多少」。
+**「宏观判断怎么落成仓位？」** 个人投资平台（MacroInvest）是我的策略研究与智能投顾系统，网页版跑在 [macroinvest.soulcreator.cn](https://macroinvest.soulcreator.cn)：把对宏观的判断写进规则，让规则输出一张目标权重表，再由一个共享的纸面执行器去执行。它不预测点位，只回答「按这套规则，现在该拿多少仓位、各拿多少」。
 
 ## 怎么运转
 
@@ -46,4 +46,4 @@ description: 七个策略引擎（定投、体制、波动率目标、估值锚�
 
 ## 项目入口
 
-MacroPilot 以开源项目的形式维护，代码、回测脚本与网页仪表盘见 GitHub：[github.com/mnigc/MacroPilot](https://github.com/mnigc/MacroPilot)。
+网页仪表盘可直接访问 [macroinvest.soulcreator.cn](https://macroinvest.soulcreator.cn)（投顾仪表盘、回测实验室、引擎状态与交易记录实时可查）；代码与回测脚本以开源形式维护在 GitHub：[github.com/mnigc/macroinvest](https://github.com/mnigc/macroinvest)。

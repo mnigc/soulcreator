@@ -2,7 +2,7 @@
  * <em-stations> — 经济说明书跨专业站互链组件（零依赖 Web Component）
  *
  * 属性：
- *   current  当前专业站 slug（如 invest-platform；省略时按域名自动识别）
+ *   current  当前专业站 slug（如 macroedge；省略时按域名自动识别）
  *   mode     bar（默认，顶栏/页脚精简条） | grid（卡片矩阵）
  *   lang     zh（默认） | en
  *   theme    auto（默认，跟随宿主 html[data-theme]） | light | dark

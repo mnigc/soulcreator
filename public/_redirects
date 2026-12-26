@@ -5,3 +5,12 @@
 /ja/*         /zh/:splat  301
 /zh/tools/medipress/   /zh/tools/meditool/   301
 /en/tools/medipress/   /en/tools/meditool/   301
+
+/zh/data/invest-platform   /zh/data/macroedge/   301
+/zh/data/invest-platform/  /zh/data/macroedge/   301
+/en/data/invest-platform   /en/data/macroedge/   301
+/en/data/invest-platform/  /en/data/macroedge/   301
+/zh/data/macropilot   /zh/data/macroinvest/   301
+/zh/data/macropilot/  /zh/data/macroinvest/   301
+/en/data/macropilot   /en/data/macroinvest/   301
+/en/data/macropilot/  /en/data/macroinvest/   301

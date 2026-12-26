@@ -1,11 +1,11 @@
 ---
-title: Investment Platform · MacroPilot
+title: Investment Platform · MacroInvest
 description: Seven strategy engines (DCA, regime, vol target, valuation, sentiment, drift, earnings) share one paper executor and turn a macro view into a target-weight table.
 ---
 
 ## What question it answers
 
-**"How does a macro view become position sizes?"** Investment Platform (MacroPilot) is my strategy research and smart-advisor system: a view of the macro environment is written into rules, the rules output a target-weight table, and one shared paper executor carries it out. It doesn't forecast price levels — it answers "by these rules, how much exposure and in what mix right now".
+**"How does a macro view become position sizes?"** Investment Platform (MacroInvest) is my strategy research and smart-advisor system, live at [macroinvest.soulcreator.cn](https://macroinvest.soulcreator.cn): a view of the macro environment is written into rules, the rules output a target-weight table, and one shared paper executor carries it out. It doesn't forecast price levels — it answers "by these rules, how much exposure and in what mix right now".
 
 ## How it runs
 
@@ -46,4 +46,4 @@ Backtest lab + web dashboard
 
 ## Where to find it
 
-MacroPilot is maintained as an open-source project on GitHub: [github.com/mnigc/MacroPilot](https://github.com/mnigc/MacroPilot).
+Open the live dashboard at [macroinvest.soulcreator.cn](https://macroinvest.soulcreator.cn), or browse code and backtests on GitHub: [github.com/mnigc/macroinvest](https://github.com/mnigc/macroinvest).

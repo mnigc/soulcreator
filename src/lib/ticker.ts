@@ -1,4 +1,4 @@
-// 首页数据条:构建时从 invest-platform 公开 API 取数。
+// 首页数据条:构建时从 macroedge 公开 API 取数。
 // 静态站只在部署时刷新;要每日更新,给部署加每日定时重建,或在 invest API 加 CORS 后改客户端拉取。
 // 取数失败返回 null,页面显示占位符,绝不编造数字。
 
@@ -16,7 +16,7 @@ export interface TickerItem {
   href: string;
 }
 
-const ORIGIN = 'https://invest.soulcreator.cn';
+const ORIGIN = 'https://macroedge.soulcreator.cn';
 const API = `${ORIGIN}/api/v1`;
 
 async function getJson(path: string): Promise<any | null> {

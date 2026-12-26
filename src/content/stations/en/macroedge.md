@@ -1,18 +1,18 @@
 ---
-title: Macro Research · Macro Edge
+title: MacroEdge · Macro Research
 description: A signal board, gold decisions and net-liquidity percentiles — synced every trading day, fully charted, my own investment dashboard.
 ---
 
 ## What question it answers
 
-**"What state is the market in right now?"** Macro Research (Macro Edge) is my macro investment research terminal at [invest.soulcreator.cn](https://invest.soulcreator.cn). It wires the macro framework straight into daily data: refreshed before every session, turning "what state is the market in" into a signal board readable at a glance.
+**"What state is the market in right now?"** MacroEdge (Macro Research) is my macro investment research terminal at [macroedge.soulcreator.cn](https://macroedge.soulcreator.cn). It wires the macro framework straight into daily data: refreshed before every session, turning "what state is the market in" into a signal board readable at a glance.
 
 ## How to read it
 
-1. **Start with the conclusion** — the [signal board](https://invest.soulcreator.cn/signal-board) weights multiple signals into one 0–100 score and shows the current lean and its evidence.
-2. **Then the drivers** — [global liquidity](https://invest.soulcreator.cn/indicators/global-liquidity), [macro regime](https://invest.soulcreator.cn/signals/regime) and [credit stress](https://invest.soulcreator.cn/analysis/credit-stress).
+1. **Start with the conclusion** — the [signal board](https://macroedge.soulcreator.cn/signal-board) weights multiple signals into one 0–100 score and shows the current lean and its evidence.
+2. **Then the drivers** — [global liquidity](https://macroedge.soulcreator.cn/indicators/global-liquidity), [macro regime](https://macroedge.soulcreator.cn/signals/regime) and [credit stress](https://macroedge.soulcreator.cn/analysis/credit-stress).
 3. **Finally single assets** — whether gold is expensive, whether the curve is inverted, whether inflation expectations stay anchored.
-4. Short on time? The [weekly summary](https://invest.soulcreator.cn/weekly) aggregates everything in one page.
+4. Short on time? The [weekly summary](https://macroedge.soulcreator.cn/weekly) aggregates everything in one page.
 
 ## Core modules
 
@@ -26,7 +26,7 @@ description: A signal board, gold decisions and net-liquidity percentiles — sy
 
 - Standalone scripts pull from yfinance, FRED and gold-api; GitHub Actions fetches and writes to the database every trading day.
 - What you see is the latest session's snapshot. Every chart carries its source and as-of date; missing data stays empty.
-- How net liquidity is computed, how the five signals are weighted and how regimes are called — all in the [method notes](https://invest.soulcreator.cn/method).
+- How net liquidity is computed, how the five signals are weighted and how regimes are called — all in the [method notes](https://macroedge.soulcreator.cn/method).
 
 ## Limits of use
 

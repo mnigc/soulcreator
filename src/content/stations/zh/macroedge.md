@@ -1,18 +1,18 @@
 ---
-title: 宏观经济研究 · Macro Edge
+title: 宏观经济研究 · MacroEdge
 description: 组合信号板、黄金决策、净流动性分位。数据每交易日自动同步，图表全程可视化，把分散的宏观数据变成一眼能看完的市场状态。
 ---
 
 ## 这个站回答什么问题
 
-**「现在市场处于什么状态？」** 宏观经济研究终端（Macro Edge）是我的宏观投资决策仪表盘，跑在 [invest.soulcreator.cn](https://invest.soulcreator.cn)。它把宏观框架接上每日数据：开盘前刷新一遍，把「现在的市场处于什么状态」变成一张能一眼看完的信号板。
+**「现在市场处于什么状态？」** 宏观经济研究终端（MacroEdge）是我的宏观投资决策仪表盘，跑在 [macroedge.soulcreator.cn](https://macroedge.soulcreator.cn)。它把宏观框架接上每日数据：开盘前刷新一遍，把「现在的市场处于什么状态」变成一张能一眼看完的信号板。
 
 ## 怎么用
 
-1. **先看结论**：打开[组合信号板](https://invest.soulcreator.cn/signal-board)，多路信号加权成一个 0–100 的综合分，给出当前的配置倾向与依据。
-2. **再看驱动**：结论背后的三股力量——[全球流动性](https://invest.soulcreator.cn/indicators/global-liquidity)、[宏观体制](https://invest.soulcreator.cn/signals/regime)、[信用压力](https://invest.soulcreator.cn/analysis/credit-stress)。
+1. **先看结论**：打开[组合信号板](https://macroedge.soulcreator.cn/signal-board)，多路信号加权成一个 0–100 的综合分，给出当前的配置倾向与依据。
+2. **再看驱动**：结论背后的三股力量——[全球流动性](https://macroedge.soulcreator.cn/indicators/global-liquidity)、[宏观体制](https://macroedge.soulcreator.cn/signals/regime)、[信用压力](https://macroedge.soulcreator.cn/analysis/credit-stress)。
 3. **最后看单资产**：黄金贵不贵、收益率曲线倒挂没有、通胀预期锚没锚住，各自有独立页面。
-4. 不想逐页翻，可以看每周聚合的[每周摘要](https://invest.soulcreator.cn/weekly)。
+4. 不想逐页翻，可以看每周聚合的[每周摘要](https://macroedge.soulcreator.cn/weekly)。
 
 ## 核心模块
 
@@ -26,7 +26,7 @@ description: 组合信号板、黄金决策、净流动性分位。数据每交�
 
 - 独立的数据脚本接入 yfinance、FRED 与 gold-api，GitHub Actions 每个交易日自动拉取并写入数据库；
 - 打开页面看到的就是最近一个交易日的快照；所有图表标注来源与截至日期，取不到数就留空；
-- 净流动性怎么算、五个信号怎么加权、体制怎么判定，口径与局限全部公开在[方法说明](https://invest.soulcreator.cn/method)。
+- 净流动性怎么算、五个信号怎么加权、体制怎么判定，口径与局限全部公开在[方法说明](https://macroedge.soulcreator.cn/method)。
 
 ## 使用边界
 
