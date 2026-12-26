@@ -2,7 +2,7 @@
  * 文章内嵌交互图表渲染器（Observable Plot + SVG 导出 PNG/CSV）。
  *
  * - 在 Markdown 正文中写：<div class="chart-mount" data-chart="treasury-yield-curve"></div>
- * - 数据来自 scripts/fetch-chart-data.mjs 生成的静态 JSON（public/data/charts/）。
+ * - 数据在线请求同源边缘接口 /api/charts/:id（Worker 实时拉取 FRED/统计局并做 12 小时边缘缓存，项目不存本地数据快照）。
  * - 无框架运行时依赖；支持 Astro ClientRouter（astro:before-swap 清理 / astro:page-load 重挂）
  *   和全站主题切换（监听 html[data-theme]）。
  */
@@ -54,7 +54,7 @@ const dataCache = new Map<string, Promise<Payload>>();
 
 function loadData(id: string): Promise<Payload> {
   if (!dataCache.has(id)) {
-    const p = fetch(`/data/charts/${encodeURIComponent(id)}.json`)
+    const p = fetch(`/api/charts/${encodeURIComponent(id)}`)
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json() as Promise<Payload>;

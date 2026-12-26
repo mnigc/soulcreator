@@ -4,11 +4,10 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "charts:sync": "node scripts/fetch-chart-data.mjs",
-    "prebuild": "npm run charts:sync",
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "worker:dev": "npm run build && wrangler dev"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
