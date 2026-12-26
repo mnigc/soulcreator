@@ -66,7 +66,7 @@ const facts = [
       <section class="station-shots" aria-label={zh ? '界面预览' : 'Interface preview'}>
         {station.shots.map((shot) => (
           <figure>
-            <a href={shot.src} target="_blank" rel="noopener">
+            <a href={shot.src} data-lightbox aria-label={`${zh ? '在本页放大查看' : 'View in page'}：${zh ? shot.altZh : shot.altEn}`}>
               <img src={shot.src} alt={zh ? shot.altZh : shot.altEn} width="1280" height="800" loading="lazy" decoding="async" />
             </a>
             {(shot.capZh || shot.capEn) && <figcaption>{zh ? shot.capZh : shot.capEn}</figcaption>}
